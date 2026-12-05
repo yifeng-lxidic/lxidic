@@ -1,5 +1,7 @@
 # Lxidic signal and cognition lab
 
+**New in v1.2 — Lxidic Brain Score.** The top of the page shows a 0–100 cognitive score (same scale as the Phrenos brain-fog index: clarity = 100 − fog) and amyloid-β estimates (brain amyloid positivity for ages 50–90, plasma Aβ42/40). Sleep, sleep efficiency, sleep regularity, pulse, HRV and skin conductance all carry weights: published effect sizes updated with 138 real people (OpenNeuro ds003823). Out-of-sample cognition error 7.98 vs 8.09 points for age and sex alone (not yet significant). The browser code matched the Python implementation on 300 random cases. Research estimates, not a diagnosis.
+
 English interactive laboratory with the Lxidic Phi logo, a 14,400-particle cortex, sleep timing, personal physiology and a separately entered task reference example.
 
 All example records are fictional. Calculations run locally in the browser, with no data submission, external scripts or dependencies.
