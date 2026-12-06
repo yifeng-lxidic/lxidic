@@ -226,7 +226,7 @@
     @media(max-width:1000px) { .model-results { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     @media(max-width:600px) { .model-title { font-size:21px; } .model-results { gap:12px 22px; } .model-result strong { font-size:27px; } .model-lab summary::after { margin-left:0; } }
 
-    /* ===== Lxidic Brain Score v1.2.1 — layout & Apple-style finish ===== */
+    /* ===== Lxidic Brain Score v1.3 — layout & Apple-style finish ===== */
     :root { font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue","Segoe UI","PingFang SC","Microsoft YaHei UI",sans-serif; }
     .lang-toggle { display:inline-flex; border:1px solid #ffffff26; border-radius:999px; padding:3px; gap:2px; }
     .lang-toggle button { border:0; background:transparent; color:var(--muted); border-radius:999px; padding:5px 12px; font-size:.8rem; }
@@ -327,6 +327,7 @@
           </section>
           <section class="input-group" aria-labelledby="today-group">
             <p class="section-label" id="today-group" data-t="today">Today</p>
+            <div class="slider"><div class="slider-title"><label for="bs-awake" data-t="awake">Hours since waking</label><output id="bs-awake-out" for="bs-awake">3 h</output></div><input type="range" id="bs-awake" min="0" max="24" step="0.5" value="3"></div>
             <div class="slider"><div class="slider-title"><label for="bs-work" data-t="work">Focused work so far</label><output id="bs-work-out" for="bs-work">0 h</output></div><input type="range" id="bs-work" min="0" max="8" step="0.5" value="0"></div>
             <label class="bs-input-select" for="bs-type"><span data-t="wtype">Work type</span><select id="bs-type"><option value="high_focus" data-t="wt_high">High focus</option><option value="medium" selected data-t="wt_med">Medium</option><option value="transactional" data-t="wt_tr">Transactional</option><option value="creative" data-t="wt_cr">Creative</option><option value="passive" data-t="wt_pa">Passive learning</option></select></label>
             <div class="switches"><label><input type="checkbox" id="bs-pomo" checked><span data-t="pomo">Pomodoro breaks</span></label></div>
@@ -371,7 +372,7 @@
           <div class="bs-card"><p class="bs-eyebrow" data-t="how">How it's calculated</p><div id="bs-formula"></div></div>
           <div class="bs-card"><p class="bs-eyebrow" data-t="moved">What moved your score</p><div id="bs-drivers"></div></div>
           <div class="bs-card"><div class="bs-curve-head"><p class="bs-eyebrow" data-t="explore">Explore the function</p><label class="sr-only" for="bs-curve-x">Input</label><select id="bs-curve-x"></select></div><svg id="bs-curve" viewBox="0 0 320 170" role="img" aria-label="Cognitive score across one input"></svg></div>
-          <p class="bs-note" data-t="note">Clarity uses Phrenos's brain-fog scale (0–100) and work-fatigue rule, plus last night's sleep and how your pulse, HRV and skin signals compare with your own baseline. Level is your estimated same-age percentile. Signal weights come from published studies updated with 138 real people (OpenNeuro ds003823); out-of-sample cognition error 7.98 vs 8.09 points for age and sex alone. Amyloid-β values are research estimates (brain positivity for ages 50–90), not a diagnosis.</p>
+          <p class="bs-note" data-t="note">v1.3: Level is your absolute cognitive level against all adults, so it declines with age (Salthouse 2009; Singh-Manoux 2012); HRV, pulse, sleep and skin conductance adjust it. Clarity uses Phrenos's brain-fog scale plus a two-process sleep model (Borbély 1982) and circadian rhythm. Brain amyloid-β positivity starts from the age prevalence in Jansen 2015, which rises with age, and is updated by sleep and autonomic signals. Coefficients come from published studies and are not yet validated on a ring cohort. Research estimate, not a diagnosis.</p>
         </aside>
         <section class="panel sweep" aria-labelledby="sweep-title">
           <div class="panel-head"><p class="section-label" id="sweep-title">Follow one signal</p><div class="selects"><label class="sr-only" for="sweep-x">Input to vary</label><select id="sweep-x"></select><label class="sr-only" for="sweep-y">Output to observe</label><select id="sweep-y"></select></div></div>
@@ -401,7 +402,7 @@
         </article>
         <article class="panel boundary" aria-labelledby="boundary-title">
           <h2 id="boundary-title">About this exploration</h2>
-          <p>The Brain Score (v1.2.1) beside the cortex turns these signals into a 0–100 cognitive score and amyloid-β estimates, using published effects updated with real-cohort data. The v1.1 research view below keeps the age, sex and earlier-measurement calibration.</p>
+          <p>The Brain Score (v1.3) beside the cortex turns these signals into a 0–100 cognitive score and amyloid-β estimates, using published age curves, a two-process sleep model and literature effect sizes. The v1.1 research view below keeps the age, sex and earlier-measurement calibration.</p>
           <p>The brain is a shared cortex template. Its colors are a visual response to fictional inputs, rather than a map of brain activity or amyloid.</p>
         </article>
       </div>
@@ -2492,20 +2493,27 @@ renderCalibratedModel();
 </script>
 
 <script type="application/json" id="brainscore-model">{
- "version": "1.2.0",
- "features": [
-  "hrv",
-  "rhr",
-  "sleep_dev",
-  "efficiency",
-  "regularity",
-  "eda"
- ],
+ "version": "1.3.0",
+ "scale": "0-100, shared with Phrenos (clarity = 100 - Phrenos brain-fog index)",
+ "status": "research_estimate_not_diagnostic",
  "norms": {
-  "sleep_dev": [
-   1.5645289855072464,
-   1.0364487668289686
-  ],
+  "ln_rmssd": {
+   "a": 4.65883503,
+   "b": -0.01424698,
+   "sd": 0.47498485837031484,
+   "source": "ds003823 WHOOP nightly medians, ln RMSSD = a + b*age (V1.0 autonomic.py)"
+  },
+  "rhr": {
+   "a": 58.3430906,
+   "b": 0.0440291771,
+   "sd": 7.416199625845073,
+   "source": "ds003823, resting pulse = a + b*age"
+  },
+  "ln_scl": {
+   "mean": 0.6931471805599453,
+   "sd": 0.8,
+   "source": "V1.0 EDA_NORM (ln 2.0 uS, declared)"
+  },
   "efficiency": [
    0.8960750331841496,
    0.06270931449682883
@@ -2515,243 +2523,261 @@ renderCalibratedModel();
    0.5783562604887414
   ]
  },
- "norm_source": "ds003823 WHOOP nightly medians (n=138)",
- "priors": {
-  "cog": {
-   "hrv": {
-    "r": 0.19,
-    "se": 0.082,
-    "source": "Liu KY et al. Ageing Res Rev 2022 meta-analysis, executive function r=0.19 (0.03-0.35)"
-   },
-   "rhr": {
-    "r": -0.05,
-    "se": 0.1,
-    "source": "assumption: higher resting pulse, worse cognition (direction only)"
-   },
-   "sleep_dev": {
-    "r": -0.08,
-    "se": 0.08,
-    "source": "Winer JR et al. JAMA Neurol 2021 (A4, n=4417): short and long sleep, poorer cognition"
-   },
-   "efficiency": {
-    "r": 0.1,
-    "se": 0.1,
-    "source": "assumption: sleep fragmentation, poorer cognition (direction only)"
-   },
-   "regularity": {
-    "r": -0.1,
-    "se": 0.08,
-    "source": "Yiallourou SR et al. Neurology 2024 (UK Biobank, n=88,094): irregular sleep HR 1.53 dementia"
-   },
-   "eda": {
-    "r": -0.1,
-    "se": 0.1,
-    "source": "assumption carried from V1.0 (direction from Li A et al. 2023)"
-   }
-  },
-  "ab42_ab40_ratio": {
-   "hrv": {
-    "r": 0.0,
-    "se": 0.1,
-    "source": "no direct literature; neutral prior"
-   },
-   "rhr": {
-    "r": -0.05,
-    "se": 0.1,
-    "source": "assumption (vascular pathway), direction only"
-   },
-   "sleep_dev": {
-    "r": -0.05,
-    "se": 0.1,
-    "source": "Winer 2021: each hour less sleep, higher PET Abeta (beta -0.01 SUVR/h)"
-   },
-   "efficiency": {
-    "r": 0.0,
-    "se": 0.1,
-    "source": "neutral prior"
-   },
-   "regularity": {
-    "r": -0.05,
-    "se": 0.1,
-    "source": "Yiallourou 2024 (dementia, not Abeta); direction only"
-   },
-   "eda": {
-    "r": 0.0,
-    "se": 0.1,
-    "source": "neutral prior; no EDA data in cohort"
-   }
-  }
+ "age_trajectory": {
+  "young_age": 20.0,
+  "beta_linear": 0.02,
+  "beta_accel": 0.0006,
+  "knee": 50.0,
+  "knee_width": 4.0,
+  "population_age_range": [
+   18,
+   90
+  ],
+  "source": "Salthouse 2009 Neurobiol Aging (fluid decline from the 20s, ~0.02 SD/yr); Singh-Manoux 2012 BMJ Whitehall II (10-year decline accelerates with age: reasoning -3.6% at 45-49 vs -9.6% at 65-70). Rate integrated: dz/da = -(b1 + 2*b2*softplus(a-knee)).",
+  "female_sd": 0.0
  },
- "targets": {
-  "cog": {
-   "n": 138,
-   "intercept": 91.59946055771879,
-   "age": 0.08641485417944071,
-   "female": 3.2530689437173406,
-   "ring": {
-    "hrv": 0.08017550434426735,
-    "rhr": 0.24585510980006625,
-    "sleep_dev": -0.6042898452712677,
-    "efficiency": 1.7477125938927844,
-    "regularity": -1.611411422799863,
-    "eda": -1.5
-   },
-   "prior_mean": {
-    "hrv": 2.85,
-    "rhr": -0.75,
-    "sleep_dev": -1.2,
-    "efficiency": 1.5,
-    "regularity": -1.5,
-    "eda": -1.5
-   },
-   "residual_sd": 9.806233095385794,
-   "radius80": 12.754290826505807,
-   "cv": {
-    "mae": 7.975149611845658,
-    "mae_age_sex": 8.08501998395519,
-    "corr": 0.271079519844909,
-    "corr_age_sex": 0.22514538383090676,
-    "delta_mae": -0.10987037210953311,
-    "delta_ci95": [
-     -0.5175059338841632,
-     0.2844084259527433
-    ],
-    "ring_part_vs_residual_r": 0.1455899037311748,
-    "older_corr": -0.028785278404113733,
-    "older_corr_age_sex": -0.13547062984553673,
-    "older_n": 36
-   }
+ "level_signals": {
+  "hrv": {
+   "w": 0.19,
+   "source": "Liu KY 2022 Ageing Res Rev meta-analysis: HRV vs executive function r=0.19"
   },
-  "ab42_ab40_ratio": {
-   "n": 90,
-   "intercept": 0.06441404666562839,
-   "age": -0.00011354498192191981,
-   "female": -0.0026362094749069987,
-   "ring": {
-    "hrv": -0.00020219951614677858,
-    "rhr": -0.0006246837789813501,
-    "sleep_dev": -0.0007622050848138358,
-    "efficiency": 3.266170736274092e-05,
-    "regularity": -0.0004518892493970892,
-    "eda": 0.0
-   },
-   "prior_mean": {
-    "hrv": 0.0,
-    "rhr": -0.0005423917310946492,
-    "sleep_dev": -0.0005423917310946492,
-    "efficiency": 0.0,
-    "regularity": -0.0005423917310946492,
-    "eda": 0.0
-   },
-   "residual_sd": 0.010598172429322194,
-   "radius80": 0.011975722095811839,
-   "cv": {
-    "mae": 0.007538504319075068,
-    "mae_age_sex": 0.007458473319871538,
-    "corr": 0.09505015436373261,
-    "corr_age_sex": 0.1313687353303395,
-    "delta_mae": 8.003099920352936e-05,
-    "delta_ci95": [
-     -0.00018192722182143285,
-     0.00033098688739224884
-    ],
-    "ring_part_vs_residual_r": -0.0874115927961465,
-    "older_corr": -0.10088472463940963,
-    "older_corr_age_sex": -0.25942732263908597,
-    "older_n": 31
-   }
-  }
+  "rhr": {
+   "w": -0.08,
+   "source": "Higher resting heart rate, faster cognitive decline (Bohm 2015 ONTARGET/TRANSCEND); direction prior"
+  },
+  "sleep_u": {
+   "w": -0.03,
+   "opt_h": 7.0,
+   "source": "Li Y 2022 Nature Aging (UK Biobank ~500k): 7 h optimal, U-shaped; penalty per h^2 from optimum"
+  },
+  "efficiency": {
+   "w": 0.1,
+   "source": "Blackwell 2006 J Gerontol (SOF): low sleep efficiency, poorer cognition"
+  },
+  "regularity": {
+   "w": -0.08,
+   "source": "Yiallourou 2024 Neurology; Lunsford-Avery 2018 Sci Rep: irregular sleep, poorer cognition"
+  },
+  "eda_invU": {
+   "w": 0.12,
+   "source": "Inverted-U arousal-performance (Yerkes & Dodson 1908; Arnsten 2009 Nat Rev Neurosci prefrontal catecholamine inverted-U)"
+  },
+  "amyloid_d": {
+   "w": -0.2,
+   "source": "Baker 2017 Alzheimers Dement (Amst) meta-analysis: Abeta+ cognitively normal adults ~0.2 SD lower (memory/global)"
+  },
+  "radius80_sd": 0.85,
+  "signal_saturation": 2.0
+ },
+ "clarity": {
+  "tau_wake_h": 18.2,
+  "tau_sleep_h": 4.2,
+  "habitual_sleep_h": 7.5,
+  "habitual_eff": 0.9,
+  "k_s": 1.6,
+  "circ_amp_sd": 0.25,
+  "circ_peak_h": 16.8,
+  "state_w": {
+   "hrv": 0.15,
+   "pulse": -0.1,
+   "arousal": -0.1
+  },
+  "fog_per_sd": 30.0,
+  "soft_k": 3.0,
+  "ref_awake_h": 3.0,
+  "source": "Two-process model (Borbely 1982; Daan, Beersma & Borbely 1984: tau_w 18.2 h, tau_s 4.2 h); k_s from Lim & Dinges 2010 Psychol Bull (one night without sleep, simple attention g~0.76, over a Process S rise of ~0.48); circadian amplitude from Blatter & Cajochen 2007 Physiol Behav; today-vs-baseline weights: Thayer 2009, Forte 2019"
+ },
+ "amyloid": {
+  "logit_intercept70": -1.20065094,
+  "slope_per_year": 0.04748097,
+  "band_intercepts70": [
+   -1.44512537,
+   -0.95661369
+  ],
+  "below50_slope_per_year": 0.095,
+  "evidence_cap": 1.5,
+  "llr": {
+   "short_sleep_per_h": 0.15,
+   "efficiency_per_sd": -0.3,
+   "regularity_per_sd": 0.1,
+   "hrv_per_sd": -0.1,
+   "rhr_per_sd": 0.05
+  },
+  "source": "Prior: logistic fit (R^2>0.999) to Jansen 2015 JAMA prevalence of amyloid positivity in cognitively normal adults, ages 50-90; below 50 the slope doubles (assumption, extrapolated). Evidence (log odds): Spira 2013 JAMA Neurol and Winer 2021 JAMA Neurol (shorter sleep, more amyloid); Ju 2013 JAMA Neurol (low sleep efficiency, preclinical amyloid; shrunk); Lim 2013 Sleep (fragmentation); HRV and pulse are weak declared priors. Total evidence soft-capped by cap*tanh(x/cap)."
+ },
+ "plasma_ratio": {
+  "intercept": 0.06441404666562839,
+  "age": -0.00011354498192191981,
+  "female": -0.0026362094749069987,
+  "radius80": 0.011975722095811839,
+  "source": "ds003823 ridge fit (V1.2), age and sex only; ring weights removed (no out-of-sample gain)"
+ },
+ "weights": {
+  "clarity": 0.6,
+  "level": 0.4
+ },
+ "phrenos": {
+  "work": {
+   "high_focus": 1.2,
+   "medium": 1.0,
+   "transactional": 0.7,
+   "creative": 0.9,
+   "passive": 0.5
+  },
+  "rate": 0.6,
+  "pomo_min": 50,
+  "recover": 0.15,
+  "long_h": 3,
+  "boost": 0.05
  }
 }</script>
 <script id="brainscore-code">
-// ===== Lxidic Brain Score v1.2 core (pure functions; mirrors ringalgo/brainscore.py) =====
+// ===== Lxidic Brain Score v1.3 core (pure functions; mirrors ringalgo/brainscore_v13.py) =====
+// Cognitive score = 0.6 x clarity (today) + 0.4 x cognitive level (absolute, population-referenced).
+// v1.3 fixes the v1.2 age bug: v1.2 "level" was an age-corrected percentile with a fitted +0.086/yr term,
+// so it rose with age. Level now follows a literature age trajectory of fluid cognition and falls with age.
 const BS = (() => {
-  const NORMS = {ln_hrv: [4.65883503, -0.01424698, 0.47498485837031484], rhr: [58.3430906, 0.0440291771, 7.416199625845073]};
-  const EDA = {mean: Math.log(2.0), sd: 0.8};
-  const PHRENOS = {work: {high_focus: 1.2, medium: 1.0, transactional: 0.7, creative: 0.9, passive: 0.5},
-    rate: 0.6, pomoMin: 50, recover: 0.15, longH: 3, boost: 0.05,
-    grades: [[10, '极度清醒', 'Very clear', '#34e7e4'], [30, '轻度疲劳', 'Mild fatigue', '#5bd0ff'], [55, '中度脑雾', 'Moderate fog', '#ffd166'],
-             [80, '重度脑雾', 'Heavy fog', '#ff8c5a'], [100, '极度昏沉', 'Extreme fog', '#ff4d6d']]};
-  const BANDS = [[90, '优秀', 'Excellent', '#34e7e4'], [75, '良好', 'Good', '#5bd0ff'], [60, '中等', 'Fair', '#ffd166'], [40, '偏低', 'Low', '#ff8c5a'], [0, '低', 'Very low', '#ff4d6d']];
-  const JANSEN = [[10.4,8.1,13.3],[12.9,10.3,16.0],[15.8,12.9,19.1],[19.2,16.0,22.9],[23.1,19.5,27.2],[27.6,23.4,32.3],[32.6,27.6,38.0],[38.0,32.2,44.2],[43.8,37.0,50.7]];
-  const FOG_PER_SD = 30, SOFT_K = 3, STATE_W = {hrv: 0.15, pulse: -0.10, arousal: -0.10}, ACUTE = 0.095, SLEEP_D = 0.10, D_SPEED = 0.13, W_CLARITY = 0.6, W_LEVEL = 0.4;
   const clip = (v, a, b) => Math.max(a, Math.min(b, v));
-  const logit = p => Math.log(p / (1 - p)), sigmoid = x => 1 / (1 + Math.exp(-x));
+  const sigmoid = x => 1 / (1 + Math.exp(-x));
+  const softplus = x => Math.max(x, 0) + Math.log1p(Math.exp(-Math.abs(x)));
+  const spw = (x, w) => w * softplus(x / w);                  // smooth max(0, x) with knee width w
+  const sat = (z, s) => s * Math.tanh(z / s);                 // smooth saturation, slope 1 at 0
   function erf(x) { // Abramowitz-Stegun 7.1.26 (|error| < 1.5e-7)
     const s = Math.sign(x); x = Math.abs(x); const t = 1 / (1 + 0.3275911 * x);
     return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x));
   }
   const phi = x => 0.5 * (1 + erf(x / Math.SQRT2));
-  function phrenosFog(minutes, type = 'medium', pomodoro = true) {
-    if (minutes <= 0) return 0;
-    let f = (PHRENOS.work[type] ?? 1) * minutes * PHRENOS.rate;
-    if (pomodoro) f *= Math.pow(1 - PHRENOS.recover, Math.floor(minutes / PHRENOS.pomoMin));
-    if (minutes > PHRENOS.longH * 60) f *= 1 + PHRENOS.boost;
-    return Math.min(100, f);
-  }
-  const fogGrade = fog => PHRENOS.grades.find(g => fog <= g[0]) || PHRENOS.grades[4];
-  const band = s => BANDS.find(b => s >= b[0]) || BANDS[4];
-  function zscores(ring, age, norms) {
-    const z = {hrv: 0, rhr: 0, sleep_dev: 0, efficiency: 0, regularity: 0, eda: 0};
-    if (ring.rmssd_ms) { const [a, b, s] = NORMS.ln_hrv; z.hrv = (Math.log(ring.rmssd_ms) - (a + b * age)) / s; }
-    if (ring.pulse_bpm) { const [a, b, s] = NORMS.rhr; z.rhr = (ring.pulse_bpm - (a + b * age)) / s; }
-    if (ring.sleep_h != null) { const [m, s] = norms.sleep_dev; z.sleep_dev = (Math.abs(ring.sleep_h - 7.5) - m) / s; }
-    if (ring.efficiency != null) { const [m, s] = norms.efficiency; z.efficiency = (ring.efficiency - m) / s; }
-    if (ring.regularity_h != null) { const [m, s] = norms.regularity; z.regularity = (Math.log(ring.regularity_h + 0.1) - m) / s; }
-    if (ring.scl_us) z.eda = (Math.log(ring.scl_us) - EDA.mean) / EDA.sd;
-    for (const k in z) z[k] = clip(z[k], -3, 3);
-    return z;
-  }
-  function terms(art, target, ring, age) {
-    const z = zscores(ring, age, art.norms), c = art.targets[target].ring, out = {};
-    for (const k in c) out[k] = c[k] * z[k];
-    return out;
+  function simpson(f, a, b, n = 200) { // composite Simpson rule, n even
+    if (b === a) return 0;
+    const h = (b - a) / n; let s = f(a) + f(b);
+    for (let i = 1; i < n; i++) s += (i % 2 ? 4 : 2) * f(a + i * h);
+    return s * h / 3;
   }
   const sum = o => Object.values(o).reduce((a, b) => a + b, 0);
-  function prior(age, col) {
-    const lo = Math.min(7, Math.floor((age - 50) / 5)), f = (age - (50 + 5 * lo)) / 5;
-    return sigmoid(logit(JANSEN[lo][col] / 100) * (1 - f) + logit(JANSEN[lo + 1][col] / 100) * f);
-  }
-  function brain(art, age, ring) {
-    if (!(age >= 50 && age <= 90)) return null;
-    const prev = prior(age, 0), r = Math.max(0, art.targets.cog.cv.ring_part_vs_residual_r);
-    const llr = (x, d) => { const mp = -(1 - prev) * d, mn = prev * d; return -0.5 * ((x - mp) ** 2 - (x - mn) ** 2); };
-    const zc = sum(terms(art, 'cog', ring, age)) / 15;
-    const wear = r > 0 ? llr(zc / r, D_SPEED * r) : 0;
-    const sleep = ring.sleep_h != null ? llr(-Math.max(0, 7 - ring.sleep_h), SLEEP_D) - llr(0, SLEEP_D) : 0;
-    const ev = wear + sleep;
-    return {probability: sigmoid(logit(prev) + ev), prior: prev, band: [sigmoid(logit(prior(age, 1)) + ev), sigmoid(logit(prior(age, 2)) + ev)].sort((a, b) => a - b),
-            wearable: wear, short_sleep: sleep};
-  }
-  function stateTerms(bz) {
-    const out = {};
-    if (!bz) return out;
-    const c = v => clip(v, -3, 3);
-    if (bz.hrv != null) out.hrv = STATE_W.hrv * c(bz.hrv);
-    if (bz.pulse != null) out.pulse = STATE_W.pulse * c(bz.pulse);
-    const eda = ['scl', 'scr'].filter(k => bz[k] != null).map(k => c(bz[k]));
-    if (eda.length) out.arousal = STATE_W.arousal * eda.reduce((a, b) => a + b, 0) / eda.length;
+
+  // ---- 1. Age trajectory of fluid cognition (young-adult SD units) ----
+  // decline rate r(a) = b1 + 2 b2 softplus_w(a - knee); mu(a) = -integral_{young}^{a} r(s) ds
+  const rate = (T, a) => T.beta_linear + 2 * T.beta_accel * spw(a - T.knee, T.knee_width);
+  const ageMu = (T, a) => -simpson(s => rate(T, s), T.young_age, a);
+  const popCache = new WeakMap();
+  function population(T) { // mean and SD of mu over a uniform adult age range, plus within-age SD 1
+    if (popCache.has(T)) return popCache.get(T);
+    const [lo, hi] = T.population_age_range, L = hi - lo;
+    const mean = simpson(a => ageMu(T, a), lo, hi, 72) / L;
+    const v = simpson(a => (ageMu(T, a) - mean) ** 2, lo, hi, 72) / L;
+    const out = {mean, sd: Math.sqrt(1 + v)};
+    popCache.set(T, out);
     return out;
   }
-  function score(art, p) { // p: {age, female, ring, tonight, workMinutes, workType, pomodoro}
-    const t = art.targets.cog, ring = p.ring, tonight = p.tonight || ring;
-    const ct = terms(art, 'cog', ring, p.age), ringPts = sum(ct);
-    const S = t.intercept + t.age * p.age + t.female * p.female + ringPts;
-    const level = 100 * phi((S - 100) / 15);
-    const st = stateTerms(p.baselineZ);
-    let state = sum(terms(art, 'cog', tonight, p.age)) / 15 + sum(st);
-    if (tonight.sleep_h != null) state -= ACUTE * Math.max(0, 7 - tonight.sleep_h);
-    const softplus = x => Math.max(x, 0) + Math.log1p(Math.exp(-Math.abs(x)));
-    const physFog = FOG_PER_SD * softplus(-SOFT_K * state) / SOFT_K, workFog = phrenosFog(p.workMinutes || 0, p.workType, p.pomodoro !== false);
-    const fog = Math.min(100, workFog + physFog), clarity = 100 - fog;
-    const head = Math.floor(W_CLARITY * clarity + W_LEVEL * level + 0.5);
-    const rt = art.targets.ab42_ab40_ratio, rterms = terms(art, 'ab42_ab40_ratio', ring, p.age);
-    const ratio = rt.intercept + rt.age * p.age + rt.female * p.female + sum(rterms);
-    return {cognitive_score: head, raw_score: W_CLARITY * clarity + W_LEVEL * level, band: band(head), clarity, fog, workFog, physFog, grade: fogGrade(fog),
-            level, standard_score: S, interval80: [S - t.radius80, S + t.radius80], contributions: ct,
-            ratio, ratio80: [ratio - rt.radius80, ratio + rt.radius80], brain: brain(art, p.age, ring)};
+
+  // ---- 2. Signal z-scores ----
+  function zscores(art, ring, age) {
+    const N = art.norms, z = {};
+    if (ring.rmssd_ms > 0) z.hrv = (Math.log(ring.rmssd_ms) - (N.ln_rmssd.a + N.ln_rmssd.b * age)) / N.ln_rmssd.sd;
+    if (ring.pulse_bpm > 0) z.rhr = (ring.pulse_bpm - (N.rhr.a + N.rhr.b * age)) / N.rhr.sd;
+    if (ring.efficiency != null) z.efficiency = (ring.efficiency - N.efficiency[0]) / N.efficiency[1];
+    if (ring.regularity_h != null) z.regularity = (Math.log(ring.regularity_h + 0.1) - N.regularity[0]) / N.regularity[1];
+    if (ring.scl_us > 0) z.eda = (Math.log(ring.scl_us) - N.ln_scl.mean) / N.ln_scl.sd;
+    for (const k in z) z[k] = clip(z[k], -4, 4);
+    return z;
   }
-  return {score, phrenosFog, zscores, terms, brain, prior, phi, stateTerms, W_CLARITY, W_LEVEL};
+
+  // ---- 3. Brain amyloid positivity (Jansen 2015 logistic prior + sleep/autonomic evidence) ----
+  function amyloidLogit(A, age, intercept70) {
+    const at = a => intercept70 + A.slope_per_year * (a - 70);
+    return age >= 50 ? at(age) : at(50) + A.below50_slope_per_year * (age - 50);
+  }
+  function amyloid(art, age, ring, z) {
+    const A = art.amyloid, L = A.llr, ev = {};
+    if (ring.sleep_h != null) ev.short_sleep = L.short_sleep_per_h * spw(7 - ring.sleep_h, 0.3);
+    if (z.efficiency != null) ev.efficiency = L.efficiency_per_sd * sat(z.efficiency, 2);
+    if (z.regularity != null) ev.regularity = L.regularity_per_sd * sat(z.regularity, 2);
+    if (z.hrv != null) ev.hrv = L.hrv_per_sd * sat(z.hrv, 2);
+    if (z.rhr != null) ev.rhr = L.rhr_per_sd * sat(z.rhr, 2);
+    const raw = sum(ev), evidence = A.evidence_cap * Math.tanh(raw / A.evidence_cap);
+    const lp = amyloidLogit(A, age, A.logit_intercept70);
+    const band = A.band_intercepts70.map(i => sigmoid(amyloidLogit(A, age, i) + evidence)).sort((a, b) => a - b);
+    return {probability: sigmoid(lp + evidence), prior: sigmoid(lp), evidence, evidence_terms: ev, band, extrapolated: age < 50 || age > 90};
+  }
+
+  // ---- 4. Cognitive level: absolute, population-referenced percentile ----
+  function level(art, p, z, amy) {
+    const T = art.age_trajectory, W = art.level_signals, S = W.signal_saturation, ring = p.ring, t = {};
+    if (z.hrv != null) t.hrv = W.hrv.w * sat(z.hrv, S);
+    if (z.rhr != null) t.rhr = W.rhr.w * sat(z.rhr, S);
+    if (ring.sleep_h != null) t.sleep = W.sleep_u.w * (ring.sleep_h - W.sleep_u.opt_h) ** 2;
+    if (z.efficiency != null) t.efficiency = W.efficiency.w * sat(z.efficiency, S);
+    if (z.regularity != null) t.regularity = W.regularity.w * sat(z.regularity, S);
+    if (z.eda != null) t.eda = W.eda_invU.w * (Math.exp(-z.eda * z.eda / 2) - Math.SQRT1_2);
+    t.amyloid = W.amyloid_d.w * amy.probability;
+    const pop = population(T), mu = ageMu(T, p.age) + T.female_sd * (p.female ? 1 : 0);
+    const zl = (mu + sum(t) - pop.mean) / pop.sd, r = W.radius80_sd / pop.sd;
+    return {level: 100 * phi(zl), z: zl, age_mu: mu, pop_mean: pop.mean, pop_sd: pop.sd, terms: t,
+            interval80: [100 * phi(zl - r), 100 * phi(zl + r)], decline_rate: rate(T, p.age)};
+  }
+
+  // ---- 5. Clarity: two-process sleep homeostasis + circadian + today-vs-baseline + Phrenos work fog ----
+  function phrenosFog(P, minutes, type = 'medium', pomodoro = true) {
+    if (minutes <= 0) return 0;
+    let f = (P.work[type] ?? 1) * minutes * P.rate;
+    if (pomodoro) f *= Math.pow(1 - P.recover, Math.floor(minutes / P.pomo_min));
+    if (minutes > P.long_h * 60) f *= 1 + P.boost;
+    return Math.min(100, f);
+  }
+  function processS(C, sleepH, eff, awakeH) {
+    // Wake: dS/dt = (1 - S)/tau_w ; sleep: dS/dt = -S/tau_s. Habitual steady state gives bedtime pressure.
+    const th = C.habitual_sleep_h * C.habitual_eff, W = 24 - C.habitual_sleep_h;
+    const a = Math.exp(-W / C.tau_wake_h), b = Math.exp(-th / C.tau_sleep_h);
+    const sWakeHab = b * (1 - a) / (1 - a * b), sBed = 1 - (1 - sWakeHab) * a;
+    const sWake = sBed * Math.exp(-(sleepH * eff) / C.tau_sleep_h);
+    const sNow = 1 - (1 - sWake) * Math.exp(-awakeH / C.tau_wake_h);
+    const sRef = 1 - (1 - sWakeHab) * Math.exp(-C.ref_awake_h / C.tau_wake_h);
+    return {s: sNow, ref: sRef, wake: sWake};
+  }
+  function stateTerms(C, bz) {
+    const out = {};
+    if (!bz) return out;
+    if (bz.hrv != null) out.hrv = C.state_w.hrv * sat(bz.hrv, 3);
+    if (bz.pulse != null) out.pulse = C.state_w.pulse * sat(bz.pulse, 3);
+    const eda = ['scl', 'scr'].filter(k => bz[k] != null).map(k => sat(bz[k], 3));
+    if (eda.length) out.arousal = C.state_w.arousal * eda.reduce((a, b) => a + b, 0) / eda.length;
+    return out;
+  }
+  function clarity(art, p) {
+    const C = art.clarity, ring = p.tonight || p.ring;
+    const sleepH = ring.sleep_h ?? C.habitual_sleep_h, eff = ring.efficiency ?? C.habitual_eff;
+    const awake = Math.max(p.awakeH ?? C.ref_awake_h, (p.workMinutes || 0) / 60);
+    const S = processS(C, sleepH, eff, awake);
+    const mid = p.sleepMidH ?? 3.25, clock = (((mid + sleepH / 2 + awake) % 24) + 24) % 24;
+    const circ = C.circ_amp_sd * Math.cos(2 * Math.PI * (clock - C.circ_peak_h) / 24);
+    const homeo = -C.k_s * (S.s - S.ref), st = stateTerms(C, p.baselineZ);
+    const state = homeo + circ + sum(st);
+    const physFog = C.fog_per_sd * softplus(-C.soft_k * state) / C.soft_k;
+    const workFog = phrenosFog(art.phrenos, p.workMinutes || 0, p.workType, p.pomodoro !== false);
+    const fog = Math.min(100, workFog + physFog);
+    return {clarity: 100 - fog, fog, workFog, physFog, state, homeostatic: homeo, circadian: circ, state_terms: st,
+            process_s: S.s, process_s_ref: S.ref, clock, awake};
+  }
+
+  // ---- 6. Everything the page shows ----
+  const BANDS = [[90, '优秀', 'Excellent', '#34e7e4'], [75, '良好', 'Good', '#5bd0ff'], [60, '中等', 'Fair', '#ffd166'], [40, '偏低', 'Low', '#ff8c5a'], [0, '低', 'Very low', '#ff4d6d']];
+  const FOG_GRADES = [[10, '极度清醒', 'Very clear'], [30, '轻度疲劳', 'Mild fatigue'], [55, '中度脑雾', 'Moderate fog'], [80, '重度脑雾', 'Heavy fog'], [100, '极度昏沉', 'Extreme fog']];
+  const band = s => BANDS.find(b => s >= b[0]) || BANDS[4];
+  const fogGrade = f => FOG_GRADES.find(g => f <= g[0]) || FOG_GRADES[4];
+  function score(art, p) { // p: {age, female, ring, tonight, baselineZ, awakeH, sleepMidH, workMinutes, workType, pomodoro}
+    const z = zscores(art, p.ring, p.age);
+    const amy = amyloid(art, p.age, p.ring, z);
+    const lv = level(art, p, z, amy), cl = clarity(art, p), Wt = art.weights;
+    const raw = Wt.clarity * cl.clarity + Wt.level * lv.level;
+    const head = Math.floor(raw + 0.5);
+    const R = art.plasma_ratio, ratio = R.intercept + R.age * p.age + R.female * (p.female ? 1 : 0);
+    return {cognitive_score: head, raw_score: raw, band: band(head), grade: fogGrade(cl.fog),
+            clarity: cl.clarity, fog: cl.fog, workFog: cl.workFog, physFog: cl.physFog, clarity_detail: cl,
+            level: lv.level, level_detail: lv, z,
+            score80: [Wt.clarity * cl.clarity + Wt.level * lv.interval80[0], Wt.clarity * cl.clarity + Wt.level * lv.interval80[1]],
+            ratio, ratio80: [ratio - R.radius80, ratio + R.radius80], brain: amy};
+  }
+  return {score, zscores, amyloid, level, clarity, processS, ageMu, population, phi, phrenosFog, rate};
 })();
 
 'use strict';
@@ -2766,8 +2792,10 @@ const BS = (() => {
       how:"How it's calculated", moved:'What moved your score', explore:'Explore the function',
       note:document.querySelector('[data-t="note"]')?.textContent || '',
       brainLabel:'Brain amyloid positivity', plasmaOnly:'Plasma estimate · brain positivity is for ages 50–90', pts:'pts', years:'years',
-      f1:'Cognitive score', f2:'Clarity', f3:'work fog', f4:'body fog', f5:'Level', f6:'percentile of standard score', f7:'age & sex', f8:'signals',
-      f9:'Body fog responds to sleep, efficiency, regularity, pulse, HRV and skin conductance, each compared with your own baseline.',
+      f1:'Cognitive score', f2:'Clarity', f3:'work fog', f4:'body fog', f5:'Level', f6:'Φ of population z', f7:'age curve', f8:'signals', f10:'amyloid',
+      f9:'Body fog = 10·softplus(−3·state). State = homeostatic sleep pressure (Process S, dS/dt = (1−S)/18.2 h awake, −S/4.2 h asleep) + circadian rhythm + today\'s HRV, pulse and skin arousal versus your baseline.',
+      f11:'Age curve = −∫ decline rate from age 20 (0.020 SD/yr, accelerating after 50).', f12:'Brain Aβ+ = logistic(age prior + sleep and autonomic evidence).',
+      awake:'Hours since waking', d_awake:'Hours awake', extrap:'extrapolated below 50',
       d_sleep:'Sleep duration', d_eff:'Sleep efficiency', d_reg:'Sleep regularity', d_pulse:'Pulse', d_hrv:'HRV', d_eda:'Skin conductance', d_work:'Work today', d_age:'Age',
       bands:{Excellent:'Excellent', Good:'Good', Fair:'Fair', Low:'Low', 'Very low':'Very low'}},
     zh: {eyebrow:'Lxidic 脑力评分', h1a:'你的大脑，', h1b:'一个分数。', lede:'满分 100 的认知分与 Aβ 估计，由戒指的睡眠、脉搏、HRV 和皮肤电信号实时计算。',
@@ -2775,10 +2803,12 @@ const BS = (() => {
       wt_high:'高专注', wt_med:'中等', wt_tr:'事务性', wt_cr:'创造性', wt_pa:'被动学习', pomo:'番茄休息',
       score:'认知分', clarity:'清醒度', level:'认知水平', fog:'脑雾指数', abeta:'Aβ 水平', plasma:'血浆 Aβ42/40', prior:'同龄先验', fromsig:'信号影响',
       how:'计算方式', moved:'哪些因素改变了分数', explore:'探索计算函数',
-      note:'清醒度使用 Phrenos 的脑雾标尺（0–100）和工作疲劳规则，加上昨晚睡眠，以及脉搏、HRV、皮肤电与你本人基线的比较。认知水平是估计的同龄百分位。信号系数来自已发表研究，并用 138 名真人数据（OpenNeuro ds003823）更新；认知估计误差 7.98 分（只用年龄和性别为 8.09 分）。Aβ 为研究估计（脑 Aβ 阳性概率适用于 50–90 岁），不是诊断。',
+      note:'v1.3：认知水平是与全体成年人比较的绝对水平，随年龄下降（Salthouse 2009；Singh-Manoux 2012），HRV、脉搏、睡眠和皮肤电在此基础上调整。清醒度使用 Phrenos 脑雾标尺，加上双过程睡眠模型（Borbély 1982）与昼夜节律。脑 Aβ 阳性概率以 Jansen 2015 的年龄患病率为先验，随年龄上升，再由睡眠与自主神经信号修正。系数来自已发表研究，尚未在戒指真人队列中验证。研究估计，不是诊断。',
       brainLabel:'脑 Aβ 阳性概率', plasmaOnly:'血浆估计 · 脑 Aβ 概率适用于 50–90 岁', pts:'分', years:'岁',
-      f1:'认知分', f2:'清醒度', f3:'工作脑雾', f4:'身体脑雾', f5:'认知水平', f6:'标准分的百分位', f7:'年龄与性别', f8:'信号',
-      f9:'身体脑雾随睡眠时长、效率、规律、脉搏、HRV 和皮肤电变化，每项都与你本人基线比较。',
+      f1:'认知分', f2:'清醒度', f3:'工作脑雾', f4:'身体脑雾', f5:'认知水平', f6:'总体 z 的 Φ', f7:'年龄曲线', f8:'信号', f10:'Aβ',
+      f9:'身体脑雾 = 10·softplus(−3·状态)。状态 = 睡眠稳态压力（过程 S：清醒时 dS/dt = (1−S)/18.2 h，睡眠时 −S/4.2 h）+ 昼夜节律 + 今日 HRV、脉搏、皮肤电与本人基线的偏离。',
+      f11:'年龄曲线 = −∫ 自 20 岁起的衰退速率（每年 0.020 SD，50 岁后加速）。', f12:'脑 Aβ 阳性 = logistic（年龄先验 + 睡眠与自主神经证据）。',
+      awake:'醒来后小时数', d_awake:'清醒时长', extrap:'50 岁以下为外推',
       d_sleep:'睡眠时长', d_eff:'睡眠效率', d_reg:'作息规律', d_pulse:'脉搏', d_hrv:'HRV', d_eda:'皮肤电', d_work:'今日工作', d_age:'年龄',
       bands:{Excellent:'优秀', Good:'良好', Fair:'中等', Low:'偏低', 'Very low':'低'}}
   };
@@ -2796,7 +2826,7 @@ const BS = (() => {
   }
   const CURVES = {
     sleep_h: ['d_sleep', 3, 11, 'h'], eff: ['d_eff', 60, 100, '%'], pulse: ['d_pulse', 45, 100, 'bpm'], hrv: ['d_hrv', 12, 85, 'ms'],
-    eda: ['d_eda', 0.2, 6, 'µS'], work: ['d_work', 0, 8, 'h'], age: ['d_age', 18, 90, '']
+    eda: ['d_eda', 0.2, 6, 'µS'], work: ['d_work', 0, 8, 'h'], awake: ['d_awake', 0, 24, 'h'], age: ['d_age', 18, 90, '']
   };
   function fillCurveOptions() {
     const sel = $('bs-curve-x'), keep = sel.value || 'sleep_h';
@@ -2821,13 +2851,14 @@ const BS = (() => {
     if (baseline && v.quality) { bz.hrv = standardized(v, 'prv_rmssd_ms'); bz.pulse = standardized(v, 'pulse_rate_bpm'); }
     if (baseline && v.edaPresent) { bz.scl = standardized(v, 'scl_us'); bz.scr = standardized(v, 'scr_rate_per_min'); }
     return {age: over.age ?? Number($('bs-age').value), female: Number($('bs-sex').value), ring, baselineZ: bz,
-            workMinutes: 60 * (over.work ?? Number($('bs-work').value)), workType: $('bs-type').value, pomodoro: $('bs-pomo').checked};
+            workMinutes: 60 * (over.work ?? Number($('bs-work').value)), workType: $('bs-type').value, pomodoro: $('bs-pomo').checked,
+            awakeH: over.awake ?? Number($('bs-awake').value), sleepMidH: v.sleepVerified ? v.sleep_midpoint_minutes / 60 : null};
   }
   const neutralEff = Math.round(100 * bsArt.norms.efficiency[0]);
   const neutralReg = Math.exp(bsArt.norms.regularity[0]) - 0.1;
   function attributions(v, base) {
     const age = Number($('bs-age').value);
-    const hrvNorm = Math.exp(4.65883503 - 0.01424698 * age), pulseNorm = 58.3430906 + 0.0440291771 * age;
+    const N = bsArt.norms, hrvNorm = Math.exp(N.ln_rmssd.a + N.ln_rmssd.b * age), pulseNorm = N.rhr.a + N.rhr.b * age;
     const center = key => { const h = data.history.slice(data.history.length - v.nights).map(r => r[key]); return median(h); };
     const run = (vv, over, tweak) => { const p = params(vv, over); if (tweak) tweak(p); return BS.score(bsArt, p).raw_score; };
     const out = {
@@ -2838,6 +2869,8 @@ const BS = (() => {
       d_hrv: [{...v, prv_rmssd_ms: v.nights ? center('prv_rmssd_ms') : v.prv_rmssd_ms}, {}, p => { if (p.ring.rmssd_ms) p.ring.rmssd_ms = hrvNorm; }],
       d_eda: [{...v, scl_us: v.nights ? center('scl_us') : v.scl_us, scr_rate_per_min: v.nights ? center('scr_rate_per_min') : v.scr_rate_per_min}, {}, p => { if (p.ring.scl_us) p.ring.scl_us = 2.0; }],
       d_work: [v, {work: 0}],
+      d_awake: [v, {awake: bsArt.clarity.ref_awake_h}],
+      d_age: [v, {age: 25}],
     };
     return Object.fromEntries(Object.entries(out).map(([k, [vv, over = {}, tw]]) => [k, base - run(vv, over, tw)]));
   }
@@ -2852,10 +2885,11 @@ const BS = (() => {
       if (key === 'eda') vv = {...v, scl_us: x};
       if (key === 'eff') over = {eff: x};
       if (key === 'work') over = {work: x};
+      if (key === 'awake') over = {awake: x};
       if (key === 'age') over = {age: Math.round(x)};
       pts.push([x, BS.score(bsArt, params(vv, over)).raw_score]);
     }
-    const cur = {sleep_h: v.sleep_duration_hours, eff: Number($('bs-eff').value), pulse: v.pulse_rate_bpm, hrv: v.prv_rmssd_ms, eda: v.scl_us, work: Number($('bs-work').value), age: Number($('bs-age').value)}[key];
+    const cur = {sleep_h: v.sleep_duration_hours, eff: Number($('bs-eff').value), pulse: v.pulse_rate_bpm, hrv: v.prv_rmssd_ms, eda: v.scl_us, work: Number($('bs-work').value), awake: Number($('bs-awake').value), age: Number($('bs-age').value)}[key];
     const X = x => 34 + (x - lo) / (hi - lo) * 276, Y = y => 150 - y / 100 * 136;
     const path = pts.map(([x, y], i) => (i ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(y).toFixed(1)).join(' ');
     const cy = BS.score(bsArt, params(v)).raw_score;
@@ -2870,6 +2904,7 @@ const BS = (() => {
     $('bs-age-out').textContent = p.age + ' ' + t('years');
     $('bs-eff-out').textContent = $('bs-eff').value + '%';
     $('bs-work-out').textContent = $('bs-work').value + ' h';
+    $('bs-awake-out').textContent = $('bs-awake').value + ' h';
     const sc = $('bs-score').closest('.bs-card'); sc.style.setProperty('--bs-color', r.band[3]);
     $('bs-score').textContent = r.cognitive_score;
     $('bs-band').textContent = I18N[lang].bands[r.band[2]];
@@ -2879,11 +2914,11 @@ const BS = (() => {
     $('bs-fog').textContent = r.fog.toFixed(1);
     const ab = $('bs-brain').closest('.bs-card');
     $('bs-ratio').textContent = r.ratio.toFixed(4);
-    if (r.brain) {
+    if (r.brain) { // v1.3: shown for every age; below 50 the prior is extrapolated
       const pr = 100 * r.brain.probability, color = pr < 20 ? '#34e7e4' : pr < 30 ? '#5bd0ff' : pr < 40 ? '#ffd166' : pr < 50 ? '#ff8c5a' : '#ff4d6d';
       ab.style.setProperty('--bs-color', color);
       $('bs-brain').textContent = pr.toFixed(1); $('bs-brain-unit').textContent = '%';
-      $('bs-brain-label').textContent = t('brainLabel') + ' · ' + r.brain.band.map(x => (100 * x).toFixed(0)).join('–') + '%';
+      $('bs-brain-label').textContent = t('brainLabel') + ' · ' + r.brain.band.map(x => (100 * x).toFixed(0)).join('–') + '%' + (r.brain.extrapolated ? ' · ' + t('extrap') : '');
       $('bs-brain-meter').style.width = Math.min(100, pr * 2) + '%';
       $('bs-prior').textContent = (100 * r.brain.prior).toFixed(1) + '%';
       const d = pr - 100 * r.brain.prior; $('bs-brain-delta').textContent = (d >= 0 ? '+' : '') + d.toFixed(1);
@@ -2893,12 +2928,13 @@ const BS = (() => {
       $('bs-brain-label').textContent = t('plasmaOnly'); $('bs-brain-meter').style.width = '0%';
       $('bs-prior').textContent = '—'; $('bs-brain-delta').textContent = '—';
     }
-    const ageSex = r.standard_score - Object.values(r.contributions).reduce((a, b) => a + b, 0);
-    const sig = r.standard_score - ageSex;
+    const L = r.level_detail, C = r.clarity_detail, sig = Object.entries(L.terms).filter(([k]) => k !== 'amyloid').reduce((a, [, b]) => a + b, 0);
+    const sgn = x => (x >= 0 ? '+ ' : '− ') + Math.abs(x).toFixed(2);
     $('bs-formula').innerHTML =
-      `<p class="bs-formula-line"><b>${t('f1')} ${r.cognitive_score}</b> = 0.6 × ${t('f2')} <em>${r.clarity.toFixed(1)}</em> + 0.4 × ${t('f5')} <em>${r.level.toFixed(1)}</em></p>` +
-      `<p class="bs-formula-line">${t('f2')} <em>${r.clarity.toFixed(1)}</em> = 100 − ${t('f3')} <em>${r.workFog.toFixed(1)}</em> − ${t('f4')} <em>${r.physFog.toFixed(1)}</em><small>${t('f9')}</small></p>` +
-      `<p class="bs-formula-line">${t('f5')} <em>${r.level.toFixed(1)}</em> = ${t('f6')} <em>${r.standard_score.toFixed(1)}</em><small>= ${t('f7')} ${ageSex.toFixed(1)} ${sig >= 0 ? '+' : '−'} ${t('f8')} ${Math.abs(sig).toFixed(1)}</small></p>`;
+      `<p class="bs-formula-line"><b>${t('f1')} ${r.cognitive_score}</b> = 0.6 × ${t('f2')} <em>${r.clarity.toFixed(1)}</em> + 0.4 × ${t('f5')} <em>${r.level.toFixed(1)}</em><small>80%: ${r.score80[0].toFixed(0)}–${r.score80[1].toFixed(0)}</small></p>` +
+      `<p class="bs-formula-line">${t('f2')} <em>${r.clarity.toFixed(1)}</em> = 100 − ${t('f3')} <em>${r.workFog.toFixed(1)}</em> − ${t('f4')} <em>${r.physFog.toFixed(1)}</em><small>${t('f9')} S = ${C.process_s.toFixed(2)}, state ${sgn(C.state)} SD</small></p>` +
+      `<p class="bs-formula-line">${t('f5')} <em>${r.level.toFixed(1)}</em> = ${t('f6')} <em>${L.z.toFixed(2)}</em><small>z = (${t('f7')} ${L.age_mu.toFixed(2)} ${sgn(sig)} ${t('f8')} ${sgn(L.terms.amyloid)} ${t('f10')} + ${(-L.pop_mean).toFixed(2)}) / ${L.pop_sd.toFixed(2)}. ${t('f11')}</small></p>` +
+      `<p class="bs-formula-line">Aβ+ <em>${(100 * r.brain.probability).toFixed(1)}%</em> = σ(${Math.log(r.brain.prior / (1 - r.brain.prior)).toFixed(2)} ${sgn(r.brain.evidence)})<small>${t('f12')}</small></p>`;
     const att = attributions(v, r.raw_score), box = $('bs-drivers'); box.replaceChildren();
     for (const [k, pts] of Object.entries(att)) {
       const row = document.createElement('div'); row.className = 'bs-driver';
