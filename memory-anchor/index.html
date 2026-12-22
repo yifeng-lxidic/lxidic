@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#151c31">
+<title>Memory Anchor 安锚 | Lxidic</title>
+<meta name="description" content="Memory Anchor turns a sentence into a timed reminder, in your browser. 安锚：说一句话，到点提醒你。中英文网页版。">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{--navy:#151c31;--navy-2:#222b47;--lime:#d7ff73;--mint:#7cf4d4;--blue:#4258e0;--red:#c93a2c;--bg:#f3f5f8;--ink:#151c31;--muted:#59637a;--line:#dde2ec;
+  font-family:"SF Pro Text","PingFang SC","Microsoft YaHei UI","Microsoft YaHei","Noto Sans SC","Segoe UI",system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul{margin:0;padding:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+a{color:inherit;text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.top :focus-visible{outline-color:var(--mint)}
+.wrap{width:min(720px,100%);margin:0 auto;padding:0 max(20px,env(safe-area-inset-left))}
+
+.top{background:var(--navy);color:#fff;padding:max(18px,env(safe-area-inset-top)) 0 76px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:700;font-size:18px;line-height:1.25}
+.brand img{width:40px;height:40px;border-radius:12px;background:var(--navy-2)}
+.lang{display:flex;background:var(--navy-2);border-radius:12px;padding:4px}
+.lang button{border:0;background:none;color:#c4cbe0;border-radius:9px;min-height:40px;padding:0 14px;font-size:15px;font-weight:600;white-space:nowrap}
+.lang button[aria-pressed=true]{background:#fff;color:var(--navy)}
+h1{font-size:clamp(32px,7vw,50px);line-height:1.18;letter-spacing:-.02em;margin-top:44px;text-wrap:balance}
+h1 span{color:var(--lime);display:block}
+.lede{color:#c4cbe0;margin-top:14px;font-size:18px;max-width:34em}
+
+.composer{background:#fff;border-radius:22px;padding:18px;margin-top:-46px;box-shadow:0 14px 40px #15203a1f}
+.composer label{display:block;font-weight:700;margin:2px 2px 10px}
+.field{display:flex;gap:10px}
+.field input{flex:1;min-width:0;height:56px;border:2px solid var(--line);border-radius:14px;padding:0 16px;font-size:18px;background:#fff}
+.field input:focus{border-color:var(--blue);outline:0}
+.mic{flex:none;width:56px;height:56px;border-radius:14px;border:0;background:#eceffd;color:var(--blue);display:grid;place-items:center}
+.mic svg{width:25px;height:25px}
+.mic.on{background:var(--red);color:#fff}
+.times{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.times button,.times .clock{min-height:44px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:0 14px;font-size:15px;font-weight:600}
+.times button[aria-pressed=true],.times .clock.on{background:#eceffd;border-color:var(--blue);color:#2f43c4}
+.times .clock{display:flex;align-items:center;gap:8px;margin:0;font-weight:600}
+.clock input{border:0;background:none;font-size:15px;font-weight:600;min-height:40px;padding:0}
+.preview{min-height:27px;margin:14px 2px 0;color:var(--muted);font-size:16px}
+.preview b{color:var(--ink)}
+.save{width:100%;min-height:56px;border:0;border-radius:14px;background:var(--lime);color:var(--navy);font-size:18px;font-weight:700;margin-top:12px;transition:transform .14s ease-out}
+.save:active{transform:scale(.98)}
+.notice{display:flex;gap:14px;align-items:center;justify-content:space-between;margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px 12px 18px;font-size:15px;line-height:1.5}
+.notice button{flex:none;min-height:44px;border:0;border-radius:11px;background:var(--navy);color:#fff;font-size:15px;font-weight:600;padding:0 16px}
+
+.list-head{display:flex;justify-content:space-between;align-items:baseline;margin:40px 2px 14px}
+h2{font-size:24px;line-height:1.3;letter-spacing:-.01em}
+.count{color:var(--muted);font-size:16px}
+#cards{list-style:none;display:grid;gap:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px}
+.card.safety{border-color:#efb9b2}
+.card.due{background:var(--navy);border-color:var(--navy);color:#fff}
+.kind{font-size:15px;font-weight:600;color:var(--blue)}
+.safety .kind{color:var(--red)}
+.due .kind{color:var(--mint)}
+.task{font-size:23px;line-height:1.35;font-weight:700;margin-top:4px;overflow-wrap:anywhere}
+.left{margin-top:6px;color:var(--muted);font-variant-numeric:tabular-nums}
+.left b{font-size:20px;color:var(--ink)}
+.due .left,.due .left b{color:#fff}
+.stay{margin-top:8px;font-size:15px;color:var(--red)}
+.due .stay{color:#ffc3bc}
+.acts{display:flex;gap:10px;margin-top:14px}
+.acts button{flex:1;min-height:50px;border-radius:13px;font-weight:600;font-size:16px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.acts .done{background:var(--navy);border-color:var(--navy);color:#fff}
+.due .acts button{background:var(--navy-2);border-color:#46517a;color:#fff}
+.due .acts .done{background:var(--lime);border-color:var(--lime);color:var(--navy)}
+.empty{border:2px dashed #cdd4e2;border-radius:20px;padding:24px;color:var(--muted)}
+.empty button{display:block;width:100%;text-align:left;margin-top:10px;min-height:48px;border:0;border-radius:12px;background:#fff;padding:10px 16px;color:var(--ink);font-weight:600}
+
+.notes{margin-top:52px;padding-top:32px;border-top:1px solid var(--line)}
+.notes h2{font-size:21px}
+.notes ul{padding-left:1.2em;margin-top:12px;color:var(--muted)}
+.notes li{margin:8px 0}
+.notes p{margin-top:18px;color:var(--muted)}
+.notes a{color:var(--ink);font-weight:600}
+footer{margin-top:36px;padding:0 0 max(40px,env(safe-area-inset-bottom));color:var(--muted);font-size:15px}
+#toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;visibility:hidden;background:var(--navy);color:#fff;border-radius:14px;padding:8px 10px 8px 18px;min-height:52px;display:flex;align-items:center;gap:12px;font-size:16px;transition:opacity .2s,transform .2s,visibility .2s;width:max-content;max-width:calc(100% - 32px);box-shadow:0 10px 30px #15203a40}
+#toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+#toast button{border:0;background:none;color:var(--lime);font-weight:700;min-height:40px;padding:0 10px}
+@media(max-width:520px){.top{padding-bottom:70px}h1{margin-top:32px}.composer{padding:16px}.notice{align-items:stretch;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="bar">
+    <div class="brand"><img src="icon.png" alt="" width="40" height="40"><span data-t="name"></span></div>
+    <div class="lang" role="group" aria-label="Language / 语言">
+      <button type="button" data-lang="zh" lang="zh-CN">中文</button><button type="button" data-lang="en" lang="en">English</button>
+    </div>
+  </div>
+  <h1><b data-t="h1a" style="font-weight:inherit"></b><span data-t="h1b"></span></h1>
+  <p class="lede" data-t="lede"></p>
+</div></header>
+
+<main class="wrap">
+  <form class="composer" id="form" autocomplete="off">
+    <label for="text" data-t="label"></label>
+    <div class="field">
+      <input id="text" type="text" maxlength="120" enterkeyhint="done">
+      <button type="button" class="mic" id="mic" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    </div>
+    <div class="times" id="times" role="group">
+      <button type="button" data-min="0"></button><button type="button" data-min="5"></button><button type="button" data-min="10"></button><button type="button" data-min="30"></button><button type="button" data-min="60"></button>
+      <label class="clock"><span data-t="atTime"></span><input type="time" id="clock"></label>
+    </div>
+    <p class="preview" id="preview" aria-live="polite"></p>
+    <button class="save" data-t="save"></button>
+  </form>
+  <div class="notice" id="notice" hidden><span></span><button type="button"></button></div>
+
+  <div class="list-head"><h2 data-t="listTitle"></h2><span class="count" id="count"></span></div>
+  <ul id="cards"></ul>
+  <div class="empty" id="empty"><span data-t="empty"></span><button type="button" data-ex="0"></button><button type="button" data-ex="1"></button><button type="button" data-ex="2"></button></div>
+
+  <section class="notes">
+    <h2 data-t="notesTitle"></h2>
+    <ul><li data-t="n1"></li><li data-t="n2"></li><li data-t="n3"></li><li data-t="n4"></li></ul>
+    <p><span data-t="android"></span> <a href="../downloads/apps/Memory-Anchor-demo-bilingual.apk" download data-t="androidLink"></a></p>
+  </section>
+  <footer>© 2026 <a href="../" id="home">Lxidic</a></footer>
+</main>
+<div id="toast" role="status"><span></span><button type="button" hidden></button></div>
+<div id="alert" role="alert" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
+
+<script src="rules.js"></script>
+<script>
+(() => {
+  'use strict'
+  const T = {
+    zh: {
+      name: '安锚', title: '安锚网页版 | Lxidic', h1a: '容易忘的小事，', h1b: '说一句就记下。', lede: '写下或说出要做的事，安锚会听懂时间，到点响铃并念给你听。',
+      label: '要记住什么？', ph: '10 分钟后提醒我关火', atTime: '定在', save: '记下来', auto: '自动', min: n => n === 60 ? '1 小时' : n + ' 分钟', times: '提醒时间',
+      listTitle: '正在记着', count: n => n + ' 件', empty: '还没有提醒。可以从这几句开始：', ex: ['我在烧水', '下午三点半开会', '半小时后取快递'],
+      kind: { safety: '居家安全', meds: '用药', daily: '日常' }, untitled: '待办事项', left: '后提醒', now: '时间到了', missed: t => '错过了，原定 ' + t,
+      stay: '请留在附近。提醒帮你记着，不能代替看护。', done: '完成', snooze: '3 分钟后再提醒', delay: '推迟 3 分钟', delayed: '已推迟 3 分钟',
+      prev: (t, d) => ['将在 ', t, ' 提醒你（' + d + '后）'], prevGuess: (t, d) => ['没听出时间，先定在 ', t, '（' + d + '后）'],
+      say: { 3: t => t + '，还有三分钟。', 1: t => t + '，还有一分钟。', 0: t => '提醒你：' + t + '。时间到了。' }, sayRisk: '请现在去看一下。',
+      saved: '记下了', finished: '已完成', undo: '撤销', needText: '先写下要记住的事', snoozed: '3 分钟后再提醒你',
+      noteAsk: '允许通知后，切到别的页面也能看到提醒。', noteAskBtn: '允许通知', noteDenied: '通知被浏览器关闭了，只能靠页面里的声音提醒。', noteSound: '页面重新打开后，要点一下才能出声。', noteSoundBtn: '打开声音', ok: '知道了',
+      mic: '语音输入', micStop: '停止语音输入', listening: '正在听，请说…', micDenied: '没有麦克风权限，请在浏览器里允许。', micNet: '连不上浏览器的语音服务，请直接打字。', micNone: '没听清，请再说一次。',
+      notesTitle: '使用前请知道', n1: '提醒时请保持这个页面打开，电脑或手机不要休眠。关掉页面后不会响。', n2: '提醒只保存在这个浏览器里，不会上传。清除浏览器数据会一并删除。', n3: '语音输入由浏览器提供，部分浏览器会把录音发给它自己的语音服务。', n4: '不要只靠它来提醒用药、用火这类重要的事。',
+      android: '安卓体验版使用手机系统的闹钟提醒，不依赖浏览器，目前仍在测试。', androidLink: '下载安卓体验版（102 MB）', noStore: '浏览器不允许保存，关闭页面后提醒会消失。'
+    },
+    en: {
+      name: 'Memory Anchor', title: 'Memory Anchor Web | Lxidic', h1a: 'Little things you forget,', h1b: 'kept in one sentence.', lede: 'Type or say what you need to do. Memory Anchor picks out the time, then rings and reads it to you.',
+      label: 'What should I remember?', ph: 'Call Mom in 10 min', atTime: 'At', save: 'Remember this', auto: 'Auto', min: n => n === 60 ? '1 hour' : n + ' min', times: 'Reminder time',
+      listTitle: 'Holding on to', count: n => n + (n === 1 ? ' reminder' : ' reminders'), empty: 'No reminders yet. Try one of these:', ex: ['Boiling water', 'Meeting at 3:30 pm', 'Pick up the parcel in half an hour'],
+      kind: { safety: 'Home safety', meds: 'Medication', daily: 'Everyday' }, untitled: 'Something to do', left: 'left', now: 'It’s time', missed: t => 'Missed, was due ' + t,
+      stay: 'Stay nearby. A reminder can’t watch it for you.', done: 'Done', snooze: 'Again in 3 min', delay: 'Delay 3 min', delayed: 'Delayed by 3 minutes',
+      prev: (t, d) => ['I’ll remind you at ', t, ' (in ' + d + ')'], prevGuess: (t, d) => ['No time heard, so I’ll use ', t, ' (in ' + d + ')'],
+      say: { 3: t => t + '. Three minutes to go.', 1: t => t + '. One minute to go.', 0: t => 'Reminder: ' + t + '. It’s time.' }, sayRisk: 'Please go and check now.',
+      saved: 'Got it', finished: 'Done', undo: 'Undo', needText: 'Write what to remember first', snoozed: 'I’ll remind you again in 3 minutes',
+      noteAsk: 'Allow notifications to see reminders while you’re on another page.', noteAskBtn: 'Allow', noteDenied: 'Notifications are blocked in this browser, so only the sound on this page can reach you.', noteSound: 'After reopening the page, tap once so it can make sound.', noteSoundBtn: 'Turn on sound', ok: 'OK',
+      mic: 'Speak', micStop: 'Stop listening', listening: 'Listening…', micDenied: 'Microphone access is off. Allow it in your browser.', micNet: 'Can’t reach the browser’s speech service. Please type instead.', micNone: 'Didn’t catch that. Try again.',
+      notesTitle: 'Before you rely on it', n1: 'Keep this page open and the device awake. Reminders won’t ring once the page is closed.', n2: 'Reminders stay in this browser and are never uploaded. Clearing browser data deletes them.', n3: 'Voice input comes from your browser, and some browsers send the audio to their own speech service.', n4: 'Don’t use it as your only reminder for medication, cooking or anything critical.',
+      android: 'The Android demo uses the phone’s own alarms instead of a browser. It is still being tested.', androidLink: 'Download the Android demo (102 MB)', noStore: 'This browser won’t save data, so reminders disappear when the page closes.'
+    }
+  }
+  const $ = s => document.querySelector(s)
+  const KEY = 'memory-anchor.cards.v1', LKEY = 'memory-anchor.lang'
+  const store = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v); return true } catch (e) { return false } } }
+  const asked = new URLSearchParams(location.search).get('lang')
+  let lang = T[asked] ? asked : T[store.get(LKEY)] ? store.get(LKEY) : /^zh/i.test(navigator.language) ? 'zh' : 'en'
+  let t = T[lang], cards = read(), chosen = 0, toastTimer, noteHidden = false
+
+  function read() { try { const a = JSON.parse(store.get(KEY)); return Array.isArray(a) ? a.filter(c => c && c.id && c.due > 0) : [] } catch (e) { return [] } }
+  function save() { return store.set(KEY, JSON.stringify(cards)) }
+  const hhmm = ms => { const d = new Date(ms), p = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); const days = Math.round((new Date(ms).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5); return !days ? p : (days === 1 ? (lang === 'zh' ? '明天 ' : 'tomorrow ') : (d.getMonth() + 1) + '/' + d.getDate() + ' ') + p }
+  function span(ms, exact) {
+    const s = Math.max(0, exact ? Math.ceil(ms / 1000) : Math.round(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), r = s % 60, zh = lang === 'zh'
+    if (h) return zh ? h + ' 小时' + (m ? ' ' + m + ' 分' : '') : h + ' h' + (m ? ' ' + m + ' min' : '')
+    if (exact) return m + ':' + String(r).padStart(2, '0')
+    if (m && r < 30) return zh ? m + ' 分钟' : m + ' min'
+    return m ? (zh ? m + 1 + ' 分钟' : m + 1 + ' min') : r + (zh ? ' 秒' : ' sec')
+  }
+
+  /* ---- language ---- */
+  function setLang(l) {
+    lang = l; t = T[l]; store.set(LKEY, l)
+    document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en'; document.title = t.title
+    document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t[e.dataset.t] })
+    document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l))
+    document.querySelectorAll('[data-min]').forEach(b => { b.textContent = +b.dataset.min ? t.min(+b.dataset.min) : t.auto })
+    document.querySelectorAll('[data-ex]').forEach(b => { b.textContent = t.ex[b.dataset.ex] })
+    $('#text').placeholder = t.ph; $('#times').setAttribute('aria-label', t.times); $('#mic').setAttribute('aria-label', t.mic)
+    $('#home').href = '../?lang=' + l
+    if (rec) rec.abort()
+    preview(); render(); notice()
+  }
+  document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => setLang(b.dataset.lang))
+
+  /* ---- composer ---- */
+  function plan() {
+    const p = AnchorRules.parse($('#text').value)
+    if (chosen === 'clock') {
+      const [h, m] = $('#clock').value.split(':').map(Number), d = new Date(); d.setHours(h, m, 0, 0)
+      if (d <= new Date()) d.setDate(d.getDate() + 1)
+      p.due = +d; p.guessed = false
+    } else if (chosen) { p.due = Date.now() + chosen * 60e3; p.guessed = false }
+    return p
+  }
+  function preview(msg) {
+    const box = $('#preview'); box.textContent = msg || ''
+    if (msg || !$('#text').value.trim()) return
+    const p = plan(), parts = (p.guessed ? t.prevGuess : t.prev)(hhmm(p.due), span(p.due - Date.now())), b = document.createElement('b')
+    b.textContent = parts[1]; box.append(parts[0], b, parts[2])
+  }
+  function pick(v) {
+    chosen = v
+    document.querySelectorAll('[data-min]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.min === v))
+    $('.clock').classList.toggle('on', v === 'clock'); if (v !== 'clock') $('#clock').value = ''
+    preview()
+  }
+  $('#times').onclick = e => { const b = e.target.closest('[data-min]'); if (b) pick(+b.dataset.min) }
+  $('#clock').oninput = e => pick(e.target.value ? 'clock' : 0)
+  $('#text').oninput = () => preview()
+  $('#empty').onclick = e => { const b = e.target.closest('[data-ex]'); if (b) { $('#text').value = b.textContent; pick(0); $('#text').focus() } }
+  $('#form').onsubmit = e => {
+    e.preventDefault()
+    const raw = $('#text').value.trim()
+    if (!raw) { toast(t.needText); $('#text').focus(); return }
+    if (rec) rec.abort()
+    const p = plan(), left = p.due - Date.now()
+    cards = read0()
+    cards.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), task: p.task, kind: p.kind, due: p.due, stage: left > 180e3 ? 4 : left > 60e3 ? 3 : 1 })
+    const kept = save(); $('#text').value = ''; pick(0); render(); notice(); toast(kept ? t.saved : t.noStore)
+  }
+  // Another tab may have changed the list; memory wins only if storage is unavailable.
+  function read0() { return store.get(KEY) === null ? cards : read() }
+
+  /* ---- list ---- */
+  function render() {
+    const now = Date.now(), ul = $('#cards'), keep = document.activeElement && document.activeElement.dataset.act && [document.activeElement.closest('li').dataset.id, document.activeElement.dataset.act]
+    ul.textContent = ''
+    ;[...cards].sort((a, b) => a.due - b.due).forEach(c => {
+      const due = c.due <= now, li = document.createElement('li'), add = (cls, txt, tag) => { const e = document.createElement(tag || 'p'); e.className = cls; e.textContent = txt; li.append(e); return e }
+      li.className = 'card ' + (c.kind === 'safety' ? 'safety ' : '') + (due ? 'due' : ''); li.dataset.id = c.id
+      add('kind', t.kind[c.kind] || t.kind.daily); add('task', c.task || t.untitled, 'h3')
+      const l = add('left', ''), b = document.createElement('b'); l.append(b)
+      b.textContent = due ? (c.missed ? t.missed(hhmm(c.due)) : t.now) : span(c.due - now, true)
+      if (!due) l.append(' ' + t.left + (lang === 'zh' ? '，' : ', ') + hhmm(c.due))
+      if (c.kind === 'safety') add('stay', t.stay)
+      const acts = add('acts', '', 'div')
+      ;[['done', t.done], ['snooze', due ? t.snooze : t.delay]].forEach(([a, txt]) => { const x = document.createElement('button'); x.type = 'button'; x.dataset.act = a; x.className = a; x.textContent = txt; acts.append(x) })
+      ul.append(li)
+    })
+    if (keep) { const x = ul.querySelector('[data-id="' + keep[0] + '"] [data-act=' + keep[1] + ']'); if (x) x.focus() }
+    $('#empty').hidden = cards.length > 0; $('#count').textContent = cards.length ? t.count(cards.length) : ''
+  }
+  function countdown() {
+    const now = Date.now()
+    document.querySelectorAll('.card:not(.due)').forEach(li => { const c = cards.find(x => x.id === li.dataset.id); if (c) li.querySelector('.left b').textContent = span(c.due - now, true) })
+  }
+  $('#cards').onclick = e => {
+    const b = e.target.closest('[data-act]'); if (!b) return
+    cards = read0(); const c = cards.find(x => x.id === b.closest('li').dataset.id); if (!c) return render()
+    hush()
+    if (b.dataset.act === 'done') { cards = cards.filter(x => x !== c); toast(t.finished, () => { cards = read0(); cards.push(c); save(); render() }) }
+    else { const now = Date.now(), was = c.due <= now; c.due = Math.max(now, c.due) + 180e3; c.stage = was ? 1 : c.due - now > 180e3 ? 4 : 3; c.missed = false; toast(was ? t.snoozed : t.delayed) }
+    save(); render(); notice()
+  }
+
+  /* ---- alerts ---- */
+  let audio, again = []
+  function wake() { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume().then(notice) } catch (e) {} }
+  addEventListener('pointerdown', wake); addEventListener('keydown', wake)
+  function chime(n) {
+    if (!audio || audio.state !== 'running') return
+    for (let i = 0; i < n; i++) [880, 1174.7].forEach((f, j) => {
+      const o = audio.createOscillator(), g = audio.createGain(), s = audio.currentTime + i * .7 + j * .2
+      o.frequency.value = f; g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(.35, s + .02); g.gain.exponentialRampToValueAtTime(.0001, s + .5)
+      o.connect(g).connect(audio.destination); o.start(s); o.stop(s + .55)
+    })
+  }
+  function hush() { again.forEach(clearTimeout); again = []; if (window.speechSynthesis) speechSynthesis.cancel() }
+  function speak(text) {
+    if (!window.speechSynthesis) return
+    const u = new SpeechSynthesisUtterance(text), want = lang === 'zh' ? 'zh' : 'en'
+    u.lang = lang === 'zh' ? 'zh-CN' : 'en-US'; u.rate = .92
+    const v = speechSynthesis.getVoices().filter(x => x.lang.toLowerCase().startsWith(want)); if (v.length) u.voice = v.find(x => x.lang.replace('_', '-') === u.lang) || v[0]
+    speechSynthesis.speak(u)
+  }
+  async function notify(c, body) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return
+    const o = { body, icon: 'icon.png', tag: c.id, renotify: true, requireInteraction: true }, title = c.task || t.untitled
+    try { const n = new Notification(title, o); n.onclick = () => { focus(); n.close() } }
+    catch (e) { try { (await navigator.serviceWorker.ready).showNotification(title, o) } catch (x) {} }
+  }
+  function ring(c, stage) {
+    const name = c.task || t.untitled, text = t.say[stage](name) + (stage === 0 && c.kind === 'safety' ? (lang === 'zh' ? '' : ' ') + t.sayRisk : '')
+    const go = () => { chime(stage ? 1 : 3); again.push(setTimeout(() => speak(text), stage ? 700 : 2200)) }
+    go(); notify(c, text); $('#alert').textContent = text
+    if (!stage) [20e3, 40e3].forEach(d => again.push(setTimeout(() => { const x = cards.find(y => y.id === c.id); if (x && x.due <= Date.now()) go() }, d)))
+  }
+  function tick() {
+    const now = Date.now(); let changed = false, latest = cards.some(c => c.due - now <= 180e3 && c.stage > 0) ? read0() : cards
+    cards = latest
+    cards.forEach(c => {
+      if (!(c.stage > 0)) return
+      const left = c.due - now, at = left <= 0 ? 0 : left <= 60e3 ? 1 : left <= 180e3 ? 3 : 4
+      if (at >= c.stage) return
+      c.stage = at; changed = true; save()
+      if (at === 0 && left < -90e3) c.missed = true
+      ring(c, at)
+    })
+    if (changed) { save(); render() } else countdown()
+    const n = cards.filter(c => c.due <= now).length
+    document.title = n && Math.floor(now / 1000) % 2 ? '⏰ ' + t.now : t.title
+  }
+  // A worker keeps ticking in background tabs, where page timers are slowed down.
+  try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),1000)'], { type: 'text/javascript' }))); w.onmessage = tick; w.onerror = () => setInterval(tick, 1000) } catch (e) { setInterval(tick, 1000) }
+  addEventListener('storage', e => { if (e.key === KEY) { cards = read(); render() } })
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) tick() })
+
+  /* ---- one-line notice under the composer ---- */
+  function notice() {
+    const n = $('#notice'), btn = n.querySelector('button'), show = (txt, b, fn) => { n.hidden = false; n.querySelector('span').textContent = txt; btn.textContent = b; btn.onclick = fn }
+    n.hidden = true
+    if (!cards.length) return
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return show(t.noteSound, t.noteSoundBtn, () => { wake(); setTimeout(() => { chime(1); notice() }, 150) })
+    if (noteHidden || !('Notification' in window)) return
+    if (Notification.permission === 'default') show(t.noteAsk, t.noteAskBtn, async () => { await Notification.requestPermission(); notice() })
+    else if (Notification.permission === 'denied') show(t.noteDenied, t.ok, () => { noteHidden = true; notice() })
+  }
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {})
+
+  function toast(txt, undo) {
+    const e = $('#toast'), b = e.querySelector('button'); e.querySelector('span').textContent = txt; b.hidden = !undo; b.textContent = t.undo
+    b.onclick = () => { e.classList.remove('show'); undo() }
+    e.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => e.classList.remove('show'), undo ? 6000 : 2600)
+  }
+
+  /* ---- voice ---- */
+  var rec = null
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition, mic = $('#mic')
+  if (SR) {
+    mic.hidden = false
+    mic.onclick = () => {
+      if (rec) { rec.stop(); return }
+      const r = rec = new SR(); let err = '', got = false
+      r.lang = lang === 'zh' ? 'zh-CN' : 'en-US'; r.interimResults = true
+      r.onresult = e => { got = true; $('#text').value = Array.from(e.results, x => x[0].transcript).join('').slice(0, 120); preview() }
+      r.onerror = e => { err = e.error }
+      r.onend = () => {
+        rec = null; mic.classList.remove('on'); mic.setAttribute('aria-label', t.mic)
+        if (err === 'aborted') return
+        preview(/not-allowed|service-not-allowed|audio-capture/.test(err) ? t.micDenied : /network|language/.test(err) ? t.micNet : got ? '' : t.micNone)
+      }
+      mic.classList.add('on'); mic.setAttribute('aria-label', t.micStop); preview(t.listening)
+      try { r.start() } catch (e) { r.onend() }
+    }
+  }
+
+  pick(0); setLang(lang); tick()
+})()
+</script>
+</body>
+</html>
